@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ztar, peintre</title>
+<style>
+  :root { --nuit:#1a1030; --cyan:#19c3f0; --rose:#c2285a; --papier:#f2f0f5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Georgia, serif; background:var(--nuit); color:var(--papier); line-height:1.6; }
+  header { padding:12vh 6vw 6vh; }
+  h1 { font-family:Impact, "Arial Black", sans-serif; font-size:clamp(4rem,16vw,11rem); margin:0; line-height:.9; color:var(--cyan); letter-spacing:.02em; }
+  header p { max-width:34rem; font-size:1.15rem; margin-top:1.5rem; }
+  .galerie { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:3rem 2rem; padding:4vh 6vw; }
+  figure { margin:0; }
+  figure img { width:100%; display:block; box-shadow:0 20px 40px rgba(0,0,0,.5); }
+  figcaption { padding-top:.8rem; }
+  .titre { font-size:1.2rem; }
+  .infos { opacity:.75; }
+  .prix { color:var(--cyan); font-size:1.2rem; }
+  .commander { display:inline-block; margin-top:.5rem; color:var(--papier); background:var(--rose); padding:.5rem 1rem; text-decoration:none; }
+  .commander:focus, .commander:hover { outline:3px solid var(--cyan); }
+  section.contact { padding:8vh 6vw; max-width:40rem; }
+  h2 { font-family:Impact, sans-serif; font-size:2.2rem; margin:0 0 1rem; }
+  input, textarea { width:100%; padding:.7rem; margin-bottom:1rem; font:inherit; background:#2a1d48; color:var(--papier); border:1px solid var(--cyan); }
+  button { font:inherit; padding:.7rem 1.4rem; background:var(--cyan); color:var(--nuit); border:0; cursor:pointer; }
+  footer { padding:4vh 6vw; opacity:.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ztar</h1>
+  <p>Peintures à la bombe et au trait. Chaque toile est une pièce unique. Pour en commander une, écris-moi.</p>
+</header>
+
+<main class="galerie" id="galerie"></main>
+
+<section class="contact" id="contact">
+  <h2>Commander une œuvre</h2>
+  <form id="formulaire">
+    <input name="nom" placeholder="Ton nom" required>
+    <input name="mail" type="email" placeholder="Ton e-mail" required>
+    <textarea name="message" rows="5" placeholder="Quelle œuvre t'intéresse ? Une question ?" required></textarea>
+    <button type="submit">Envoyer ma demande</button>
+  </form>
+</section>
+
+<footer>© Ztar. Instagram : @ton_compte</footer>
+
+<script>
+  // ===== TES RÉGLAGES =====
+  const MON_MAIL = "ton.adresse@mail.com";
+
+  // ===== TES ŒUVRES : copie une ligne pour en ajouter une =====
+  const oeuvres = [
+    { titre:"Sans titre", dimensions:"80 x 80 cm", technique:"Bombe et posca sur toile", prix:250, image:"oeuvre-1.jpg" },
+    // { titre:"...", dimensions:"... cm", technique:"...", prix:0, image:"oeuvre-2.jpg" },
+  ];
+
+  const galerie = document.getElementById("galerie");
+  oeuvres.forEach(o => {
+    const sujet = encodeURIComponent("Commande : " + o.titre);
+    galerie.insertAdjacentHTML("beforeend", `
+      <figure>
+        <img src="${o.image}" alt="${o.titre}, ${o.technique}">
+        <figcaption>
+          <div class="titre">${o.titre}</div>
+          <div class="infos">${o.dimensions}, ${o.technique}</div>
+          <div class="prix">${o.prix} €</div>
+          <a class="commander" href="mailto:${MON_MAIL}?subject=${sujet}">Commander cette œuvre</a>
+        </figcaption>
+      </figure>`);
+  });
+
+  document.getElementById("formulaire").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = new FormData(e.target);
+    const corps = encodeURIComponent(d.get("message") + "\n\n" + d.get("nom") + " (" + d.get("mail") + ")");
+    location.href = `mailto:${MON_MAIL}?subject=${encodeURIComponent("Demande de commande")}&body=${corps}`;
+  });
+</script>
+</body>
+</html>
